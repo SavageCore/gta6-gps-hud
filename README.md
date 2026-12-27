@@ -110,4 +110,9 @@ the tag message as its notes. If the tag has no message, the notes list the comm
 - ViceHook by Ethan Aldrich (MIT), whose native wrappers are in `sdk/natives.h`, `nativecaller.h` and `types.h`.
 - Native names and hashes from the community native database (CC BY 4.0).
 
-The licences are in `sdk/LICENSE-*`. This is a fan-made mod, not affiliated with Rockstar Games.
+## Licence
+
+GPS HUD is under the [MIT licence](LICENSE), copyright garuspl. The third-party files in `sdk/` keep their own
+licences (MIT and CC BY 4.0), which are in `sdk/LICENSE-*`.
+
+This is a fan-made mod, not affiliated with Rockstar Games.
