@@ -13,7 +13,7 @@ glowing chevrons on the road ahead that shows you where to go, through every tur
   and turn pink on mission routes.
 - 🪧 **Turn signs you can't miss.** Coming up to a turn, a keep left / right or a U-turn? A big chevron floats
   above the junction like a road sign, pointing the way, and down toward your lane for a keep left / right.
-- 🌀 **Sweep round the corner.** At a sharp turn, a row of upright chevrons sweeps round the corner itself, starting at the edge of the road you come in on and across to the far edge of the road you leave on, like the arrows in the game's own races. Where a turn gets a sweep, the floating sign above it steps aside.
+- 🌀 **Sweep round the corner.** Switch the turn sweep on and, at a sharp turn, a row of upright chevrons sweeps round the corner itself, starting at the edge of the road you come in on and across to the far edge of the road you leave on, like the arrows in the game's own races. Where a turn gets a sweep, the floating sign above it steps aside.
 - 🏎️ **Keeps up with you.** The faster you drive, the further ahead the arrows reach and the more spread out
   they get, so you see the turn early without a wall of arrows.
 - ➡️ **Hugs the corners.** The arrows bunch up in bends, so the trail follows the curve instead of cutting
@@ -75,7 +75,7 @@ The file has a few more settings than the menu. The most useful keys (each one i
 | `[TurnSigns] Enabled` | `1` | The floating chevron above turns; `Keep=0` leaves out keep left / right, `Height` sets how high |
 | `[TurnSigns] KeepAngle` | `30` | Keep left / right signs point this many degrees down toward the lane, like road signs (`0`: like a turn) |
 | `[TurnSigns] MarkerScale` | `3` | The size of the turn sign (`MarkerOpacity` works here too) |
-| `[TurnSweep] Enabled` | `1` | The row of arrows sweeping round sharp turns (it replaces the floating turn sign there) |
+| `[TurnSweep] Enabled` | `0` | The row of arrows sweeping round sharp turns (off by default, so existing installs see no change; it replaces the floating turn sign there) |
 | `[TurnSweep] MarkerScale` | `2.2` | The size of the sweep arrows (`MarkerOpacity` works here too) |
 | `[TurnSweep] Spacing` | `2.8` | Metres between the sweep's arrows |
 | `[TurnSweep] MaxDistance` | `160` | A sweep shows for turns this far ahead (more at speed) |

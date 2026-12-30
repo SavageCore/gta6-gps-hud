@@ -180,7 +180,7 @@ struct Settings {
     float signMaxDistance = 130.f; // how far ahead signs are shown (plus SpeedLookahead seconds of driving)
     float signMinDistance = 8.f;   // a sign goes once the car is this close to the turn
     // turn sweep: a row of upright chevrons sweeping round a sharp turn, at its outside
-    bool sweep = true;
+    bool sweep = false;  // off by default: existing installs see no change until it is switched on
     float sweepMarkerScale = 2.2f;
     float sweepMarkerOpacity = 1.f;
     float sweepSpacing = 2.8f;      // metres between the sweep's arrows
@@ -269,8 +269,8 @@ const char* kDefaultIni =
     "[TurnSweep]\n"
     "; At a sharp turn, a row of upright chevrons sweeps round the corner: it starts at the edge of the road you\n"
     "; come in on, across the junction to the far edge of the road you leave on, and on along it. Where a turn\n"
-    "; gets a sweep, its floating turn sign ([TurnSigns]) is not shown.\n"
-    "Enabled=1\n"
+    "; gets a sweep, its floating turn sign ([TurnSigns]) is not shown. Off until switched on.\n"
+    "Enabled=0\n"
     "MarkerScale=2.2         ; the sweep arrows this big\n"
     "MarkerOpacity=1         ; ... this opaque (0 to 1)\n"
     "Spacing=2.8             ; metres between the sweep's arrows\n"
@@ -363,7 +363,7 @@ void loadSettings() {
     S.signHeight = clampf(iniF("TurnSigns", "Height", 5.f), 0.5f, 30.f);
     S.signMaxDistance = clampf(iniF("TurnSigns", "MaxDistance", 130.f), 20.f, 400.f);
     S.signMinDistance = clampf(iniF("TurnSigns", "MinDistance", 8.f), -20.f, 100.f);
-    S.sweep = iniI("TurnSweep", "Enabled", 1) != 0;
+    S.sweep = iniI("TurnSweep", "Enabled", 0) != 0;
     S.sweepMarkerScale = clampf(iniF("TurnSweep", "MarkerScale", 2.2f), 0.2f, 10.f);
     S.sweepMarkerOpacity = clampf(iniF("TurnSweep", "MarkerOpacity", 1.f), 0.f, 1.f);
     S.sweepSpacing = clampf(iniF("TurnSweep", "Spacing", 2.8f), 1.f, 8.f);
@@ -1754,7 +1754,7 @@ MenuRow g_rows[] = {
     {RowKind::Int, "TurnSigns", "MaxDistance", "Shown from (m)", "A sign shows up when its turn is this close.", 130, 20, 400, 10, nullptr, 0, false},
 
     {RowKind::Header, nullptr, nullptr, "Turn sweep", nullptr, 0, 0, 0, 0, nullptr, 0, false},
-    {RowKind::Toggle, "TurnSweep", "Enabled", "Turn sweep", "A row of upright arrows sweeping round each sharp turn, from the edge of the road you come in on across to the far edge. Where a turn gets a sweep, the floating turn sign is not shown.", 1, 0, 1, 1, nullptr, 0, false},
+    {RowKind::Toggle, "TurnSweep", "Enabled", "Turn sweep", "A row of upright arrows sweeping round each sharp turn, from the edge of the road you come in on across to the far edge. Where a turn gets a sweep, the floating turn sign is not shown. Off by default.", 0, 0, 1, 1, nullptr, 0, false},
     {RowKind::Float, "TurnSweep", "MarkerScale", "Size", "Sweep arrow size.", 2.2f, 0.5f, 5.f, 0.1f, nullptr, 0, false},
     {RowKind::Float, "TurnSweep", "MarkerOpacity", "Opacity", "How opaque the sweep arrows are.", 1.f, 0.1f, 1.f, 0.05f, nullptr, 0, false},
     {RowKind::Float, "TurnSweep", "Spacing", "Spacing (m)", "Metres between the sweep's arrows.", 2.8f, 1.5f, 6.f, 0.2f, nullptr, 0, false},
