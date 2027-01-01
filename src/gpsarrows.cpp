@@ -941,11 +941,17 @@ std::vector<SweepCache> g_sweepCache;
 V3 rot2(const V3& v, float rad) { float c = cosf(rad), s = sinf(rad); return V3(v.x * c - v.y * s, v.x * s + v.y * c, 0); }
 float cross2(const V3& a, const V3& b) { return a.x * b.y - a.y * b.x; }
 
-// An arrow of the sweep turned `done` (0..1) of the way round its turn: sideways at the end, and by
-// 35 degrees less at the start, so the first arrows face the lane more squarely.
-void sweepOrient(const V3& dIn, float angleDeg, int dir, float done, V3* tip, V3* face) {
-    float endOff = clampf(90.f - fabsf(angleDeg), -55.f, 55.f);
-    float rot = ((90.f + endOff) - (1.f - clampf(done, 0.f, 1.f)) * 35.f) * kDeg;
+// An arrow at `progress` (0..1) along the row: its tip turns steadily, like the arrows developers place
+// along a race corner, each turned a little more than the one before instead of all pointing the same way.
+// It starts 35 degrees back from sideways, so the first arrows face the lane the car is in more squarely,
+// and ends halfway from sideways toward the way out: along the road out itself on a right-angle turn, and
+// slightly toward it on a shallower or sharper one.
+void sweepOrient(const V3& dIn, float angleDeg, int dir, float progress, V3* tip, V3* face) {
+    float turn = fabsf(angleDeg);
+    float endOff = clampf(90.f - turn, -55.f, 55.f);
+    float start = (90.f + endOff) - 35.f;
+    float end = 45.f + turn * 0.5f;
+    float rot = (start + (end - start) * clampf(progress, 0.f, 1.f)) * kDeg;
     *tip = rot2(norm(flat(dIn)), dir * rot);
     *face = rot2(*tip, dir * 90.f * kDeg);
 }
@@ -1018,25 +1024,25 @@ bool streetSweep(const Route& r, const Turn& t, const V3& dIn, const V3& dOut, f
     if (whole < 4.f) return false;
     int count = std::max(3, std::min(8, (int)lroundf(whole / S.sweepSpacing)));
     float step = whole / count;
-    float angleRad = fabsf(angleDeg) * kDeg;
+    // the row's whole length, curve and far edge together: the tips turn by progress along all of it
+    float rowLen = whole + 5.f * S.sweepSpacing;
     for (int i = 0; i < count; i++) {
         float want = i * step;
         size_t k = 1;
         while (k < line.size() && line[k].len < want) k++;
         const LinePt& a = line[k - 1];
         const LinePt& b = line[std::min(k, line.size() - 1)];
-        float done = angleRad > 1e-3f ? clampf(fabsf(signedTurn(dIn, b.at - a.at)) / angleRad, 0.f, 1.f) : 0.f;
         SweepArrow sw;
         sw.at = lerp(a.at, b.at, b.len > a.len ? (want - a.len) / (b.len - a.len) : 0.f);
-        sweepOrient(dIn, angleDeg, t.dir, done, &sw.tip, &sw.face);
+        sweepOrient(dIn, angleDeg, t.dir, want / rowLen, &sw.tip, &sw.face);
         out->push_back(sw);
     }
-    // and on along the far edge, at the end's own turning
+    // and on along the far edge, the tips still turning a little more each
     for (int i = 0; i < 6; i++) {
         SweepArrow sw;
         sw.at = t0 + dOut * ((float)i * S.sweepSpacing);
         sw.at.z = p.z;
-        sweepOrient(dIn, angleDeg, t.dir, 1.f, &sw.tip, &sw.face);
+        sweepOrient(dIn, angleDeg, t.dir, (whole + (float)i * S.sweepSpacing) / rowLen, &sw.tip, &sw.face);
         out->push_back(sw);
     }
     return out->size() >= 3;
@@ -1045,7 +1051,7 @@ bool streetSweep(const Route& r, const Turn& t, const V3& dIn, const V3& dOut, f
 // The sweep at a bend that is no street corner: along the route's line, moved to the outside of the
 // turn (a little at first, more where it has turned), the arrows turned as the turn gets done.
 bool bendSweep(const Route& r, const Turn& t, const V3& dIn, float angleDeg, std::vector<SweepArrow>* out) {
-    struct LinePt { V3 at; float len; float done; };
+    struct LinePt { V3 at; float len; };
     std::vector<LinePt> line;
     float angleRad = fabsf(angleDeg) * kDeg;
     for (float s = std::max(0.f, t.s - 30.f); s <= std::min(r.length, t.s + 30.f); s += 1.f) {
@@ -1054,7 +1060,7 @@ bool bendSweep(const Route& r, const Turn& t, const V3& dIn, float angleDeg, std
         float done = angleRad > 1e-3f ? clampf(fabsf(signedTurn(dIn, h)) / angleRad, 0.f, 1.f) : 0.f;
         V3 at = pointAt(r, s) + rot2(norm(flat(h)), -t.dir * 90.f * kDeg) * (4.f + 2.5f * done);
         float acc = line.empty() ? 0.f : line.back().len + dist2d(at, line.back().at);
-        line.push_back({at, acc, done});
+        line.push_back({at, acc});
     }
     if (line.size() < 3 || line.back().len < 6.f) return false;
     float whole = line.back().len;
@@ -1069,7 +1075,7 @@ bool bendSweep(const Route& r, const Turn& t, const V3& dIn, float angleDeg, std
         float f = b.len > a.len ? (want - a.len) / (b.len - a.len) : 0.f;
         SweepArrow sw;
         sw.at = lerp(a.at, b.at, f);
-        sweepOrient(dIn, angleDeg, t.dir, a.done + (b.done - a.done) * f, &sw.tip, &sw.face);
+        sweepOrient(dIn, angleDeg, t.dir, want / whole, &sw.tip, &sw.face);
         out->push_back(sw);
     }
     return out->size() >= 3;
